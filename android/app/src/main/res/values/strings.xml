@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CZ Auto Drawing</string>
+    <string name="title_activity_main">CZ Auto Drawing</string>
+    <string name="package_name">com.weplay.autodraw</string>
+    <string name="custom_url_scheme">com.weplay.autodraw</string>
+    <string name="accessibility_service_description">Draws precision vector strokes inside your calibrated frame on screen with an adjustable floating Start/Stop controller.</string>
+</resources>

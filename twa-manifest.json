@@ -1,0 +1,61 @@
+{
+  "packageId": "com.czchat.app",
+  "host": "ais-pre-b72ybk6np22imhvmupgq6b-769945232374.asia-northeast1.run.app",
+  "name": "CZ Chat",
+  "launcherName": "CZ Chat",
+  "display": "standalone",
+  "themeColor": "#0A0A0C",
+  "themeColorDark": "#070709",
+  "navigationColor": "#070709",
+  "navigationColorDark": "#070709",
+  "navigationDividerColor": "#2A261C",
+  "navigationDividerColorDark": "#2A261C",
+  "backgroundColor": "#070709",
+  "enableNotifications": true,
+  "startUrl": "/",
+  "iconUrl": "https://ais-pre-b72ybk6np22imhvmupgq6b-769945232374.asia-northeast1.run.app/pwa-512x512.png",
+  "maskableIconUrl": "https://ais-pre-b72ybk6np22imhvmupgq6b-769945232374.asia-northeast1.run.app/pwa-maskable-512x512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "czchat"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Chats",
+      "shortName": "Chats",
+      "url": "https://ais-pre-b72ybk6np22imhvmupgq6b-769945232374.asia-northeast1.run.app/?tab=chats",
+      "chosenIconUrl": "https://ais-pre-b72ybk6np22imhvmupgq6b-769945232374.asia-northeast1.run.app/pwa-192x192.png"
+    },
+    {
+      "name": "Add Friend",
+      "shortName": "Add UID",
+      "url": "https://ais-pre-b72ybk6np22imhvmupgq6b-769945232374.asia-northeast1.run.app/?tab=friends",
+      "chosenIconUrl": "https://ais-pre-b72ybk6np22imhvmupgq6b-769945232374.asia-northeast1.run.app/pwa-192x192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://ais-pre-b72ybk6np22imhvmupgq6b-769945232374.asia-northeast1.run.app/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {
+    "appsFlyer": {
+      "enabled": false
+    },
+    "locationDelegation": {
+      "enabled": false
+    },
+    "playBilling": {
+      "enabled": false
+    }
+  },
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "orientation": "portrait-primary",
+  "fingerprints": [],
+  "appVersion": "1.0.0"
+}

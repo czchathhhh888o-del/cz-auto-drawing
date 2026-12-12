@@ -1,0 +1,153 @@
+name: Build CZ Auto Drawing Android APK & AAB
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'App Version Name (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+      version_code:
+        description: 'Play Store Version Code (increment on every upload)'
+        required: true
+        default: '1'
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-android:
+    name: Build Signed APK & Play Store AAB
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configure Android SDK 35 & Licenses
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            SDK_ROOT="$HOME/android-sdk"
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d "$SDK_ROOT/cmdline-tools"
+            mv "$SDK_ROOT/cmdline-tools/cmdline-tools" "$SDK_ROOT/cmdline-tools/latest"
+          fi
+          if [ ! -w "$SDK_ROOT" ] && command -v sudo >/dev/null 2>&1; then
+            sudo chown -R "$(id -u):$(id -g)" "$SDK_ROOT" || true
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          mkdir -p "$SDK_ROOT/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\nd56f5187479451eabf01fb78af6dfcb131a6481e" > "$SDK_ROOT/licenses/android-sdk-license"
+          printf "\n84831b9409646a918e30573bab4c9c91346d8abd" > "$SDK_ROOT/licenses/android-sdk-preview-license"
+          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name "sdkmanager" -type f 2>/dev/null | head -n 1 || true)
+          if [ -z "$SDKMANAGER" ] && [ -x "$SDK_ROOT/tools/bin/sdkmanager" ]; then
+            SDKMANAGER="$SDK_ROOT/tools/bin/sdkmanager"
+          fi
+          if [ -n "$SDKMANAGER" ]; then
+            chmod +x "$SDKMANAGER" || true
+            yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
+            if [ ! -d "$SDK_ROOT/platforms/android-35" ] || [ ! -d "$SDK_ROOT/build-tools/35.0.0" ]; then
+              "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+            fi
+          fi
+          ls -la "$SDK_ROOT/platforms" || true
+
+      - name: Install dependencies & build web bundle
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+
+      - name: Sync Capacitor Android project
+        run: |
+          npx cap sync android
+          chmod +x android/gradlew
+
+      - name: Prepare Android release signing keystore
+        id: keystore
+        env:
+          SECRET_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_STORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SECRET_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p signing-backup
+          if [ -n "$SECRET_KEYSTORE_B64" ]; then
+            echo "$SECRET_KEYSTORE_B64" | base64 --decode > android/release-keystore.jks
+            echo "ANDROID_KEYSTORE_PATH=$(pwd)/android/release-keystore.jks" >> $GITHUB_ENV
+            echo "ANDROID_KEYSTORE_PASSWORD=$SECRET_STORE_PASS" >> $GITHUB_ENV
+            echo "ANDROID_KEY_ALIAS=${SECRET_KEY_ALIAS:-czchat}" >> $GITHUB_ENV
+            echo "ANDROID_KEY_PASSWORD=${SECRET_KEY_PASS:-$SECRET_STORE_PASS}" >> $GITHUB_ENV
+            echo "generated=false" >> $GITHUB_OUTPUT
+          else
+            AUTO_PASS="CZChatKey2026!"
+            keytool -genkeypair -v \
+              -keystore android/release-keystore.jks \
+              -storetype PKCS12 \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias czchat \
+              -storepass "$AUTO_PASS" \
+              -keypass "$AUTO_PASS" \
+              -dname "CN=CZ Chat, OU=Mobile, O=CZ Chat, L=Karachi, S=Sindh, C=PK"
+            cp android/release-keystore.jks signing-backup/czchat-release.jks
+            keytool -list -v -keystore android/release-keystore.jks -alias czchat -storepass "$AUTO_PASS" > signing-backup/keystore-info.txt
+            echo "Keystore Password: $AUTO_PASS" >> signing-backup/keystore-info.txt
+            echo "Key Alias: czchat" >> signing-backup/keystore-info.txt
+            echo "ANDROID_KEYSTORE_PATH=$(pwd)/android/release-keystore.jks" >> $GITHUB_ENV
+            echo "ANDROID_KEYSTORE_PASSWORD=$AUTO_PASS" >> $GITHUB_ENV
+            echo "ANDROID_KEY_ALIAS=czchat" >> $GITHUB_ENV
+            echo "ANDROID_KEY_PASSWORD=$AUTO_PASS" >> $GITHUB_ENV
+            echo "generated=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Compile signed Release APK & Play Store AAB
+        env:
+          ANDROID_VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
+          ANDROID_VERSION_CODE: ${{ github.event.inputs.version_code || '1' }}
+        run: |
+          cd android
+          ./gradlew assembleRelease bundleRelease --no-daemon
+
+      - name: Stage APK and AAB artifacts
+        run: |
+          mkdir -p out-apk out-aab
+          APK_SRC=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          AAB_SRC=$(find android/app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          cp "$APK_SRC" out-apk/CZ-Auto-Drawing.apk
+          cp "$AAB_SRC" out-aab/CZ-Auto-Drawing.aab
+          ls -lh out-apk out-aab
+
+      - name: Upload Phone-Installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CZ-Auto-Drawing-Android-APK
+          path: out-apk/CZ-Auto-Drawing.apk
+
+      - name: Upload Play Store Bundle (.aab)
+        uses: actions/upload-artifact@v4
+        with:
+          name: CZ-Auto-Drawing-AAB
+          path: out-aab/CZ-Auto-Drawing.aab
+
+      - name: Upload Generated Signing Keystore (Save This Safely!)
+        if: steps.keystore.outputs.generated == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CZ-Chat-Signing-Keystore-BACKUP
+          path: signing-backup/

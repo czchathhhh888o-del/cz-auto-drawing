@@ -1,0 +1,808 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Private user account record storing verified Gmail PII and permanent CZ UID mapping.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "czUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "czUid", "email", "createdAt", "updatedAt"]
+    },
+    "EmailAccount": {
+      "title": "EmailAccount",
+      "description": "1-to-1 Gmail-to-CZ-UID lock preventing duplicate accounts for the same verified Gmail.",
+      "type": "object",
+      "properties": {
+        "emailKey": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "czUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["emailKey", "email", "uid", "czUid", "createdAt", "updatedAt"]
+    },
+    "CzUidDirectoryEntry": {
+      "title": "CzUidDirectoryEntry",
+      "description": "Public UID directory record keyed by permanent CZ-XXXXXX UID with zero PII.",
+      "type": "object",
+      "properties": {
+        "czUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "about": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "avatarColor": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "isOnline": {
+          "type": "boolean"
+        },
+        "lastSeen": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "mood": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "isBurner": {
+          "type": "boolean"
+        },
+        "expiresAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "czUid",
+        "ownerUid",
+        "displayName",
+        "about",
+        "avatarColor",
+        "avatarUrl",
+        "isOnline",
+        "lastSeen",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend relationship and pending request between two CZ Chat users.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "receiverUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "receiverCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "accepted", "declined"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderUid",
+        "receiverUid",
+        "senderCzUid",
+        "receiverCzUid",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlockRecord": {
+      "title": "BlockRecord",
+      "description": "Block relationship between two users.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "blockerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "blockedUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "blockerCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "blockedCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "blockerUid", "blockedUid", "blockerCzUid", "blockedCzUid", "createdAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "1-on-1 conversation metadata, disappearing/vanish settings, streak, and typing state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userA": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userB": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userACzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "userBCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "typingA": {
+          "type": "boolean"
+        },
+        "typingB": {
+          "type": "boolean"
+        },
+        "lastMessageId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "lastMessageText": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "lastMessageType": {
+          "type": "string",
+          "enum": ["none", "text", "image", "audio", "view_once", "doodle", "poll", "game", "nudge", "sound", "walkie"]
+        },
+        "lastMessageSenderUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "lastMessageStatus": {
+          "type": "string",
+          "enum": ["sent", "delivered", "read"]
+        },
+        "lastMessageDeleted": {
+          "type": "boolean"
+        },
+        "disappearSec": {
+          "type": "number"
+        },
+        "vanishMode": {
+          "type": "boolean"
+        },
+        "clearedBothAt": {
+          "type": "number"
+        },
+        "streakCount": {
+          "type": "number"
+        },
+        "streakDay": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userA",
+        "userB",
+        "userACzUid",
+        "userBCzUid",
+        "typingA",
+        "typingB",
+        "lastMessageId",
+        "lastMessageText",
+        "lastMessageType",
+        "lastMessageSenderUid",
+        "lastMessageStatus",
+        "lastMessageDeleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a 1-on-1 conversation subcollection.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "receiverUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "receiverCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "image", "audio", "view_once", "doodle", "poll", "game", "nudge", "sound", "walkie"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mediaData": {
+          "type": "string",
+          "maxLength": 750000
+        },
+        "replyToId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "reactions": {
+          "type": "object"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "delivered", "read"]
+        },
+        "deletedForEveryone": {
+          "type": "boolean"
+        },
+        "deletedForUids": {
+          "type": "array"
+        },
+        "starredByUids": {
+          "type": "array"
+        },
+        "meta": {
+          "type": "string",
+          "maxLength": 16000
+        },
+        "expiresAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderUid",
+        "receiverUid",
+        "senderCzUid",
+        "receiverCzUid",
+        "type",
+        "content",
+        "mediaData",
+        "replyToId",
+        "reactions",
+        "status",
+        "deletedForEveryone",
+        "deletedForUids",
+        "starredByUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatPreference": {
+      "title": "ChatPreference",
+      "description": "Per-user chat pin, mute, archive, and clear timestamp.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "peerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "muted": {
+          "type": "boolean"
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "clearedAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userUid", "peerUid", "pinned", "muted", "archived", "clearedAt", "updatedAt"]
+    },
+    "StatusUpdate": {
+      "title": "StatusUpdate",
+      "description": "24-hour status update (text, image, or voice) shared with accepted friends.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "authorAvatarColor": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "authorAvatarUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "image", "audio"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "bgColor": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "mediaData": {
+          "type": "string",
+          "maxLength": 700000
+        },
+        "viewedByUids": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiresAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "authorUid",
+        "authorCzUid",
+        "authorName",
+        "authorAvatarColor",
+        "authorAvatarUrl",
+        "type",
+        "content",
+        "bgColor",
+        "mediaData",
+        "viewedByUids",
+        "createdAt",
+        "expiresAt",
+        "updatedAt"
+      ]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC audio/video call signaling and call history record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "calleeUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "callerCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "calleeCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "callType": {
+          "type": "string",
+          "enum": ["audio", "video"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["ringing", "answered", "missed", "declined", "ended"]
+        },
+        "offerSdp": {
+          "type": "object"
+        },
+        "answerSdp": {
+          "type": "object"
+        },
+        "callerCandidates": {
+          "type": "array"
+        },
+        "calleeCandidates": {
+          "type": "array"
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "callerUid",
+        "calleeUid",
+        "callerCzUid",
+        "calleeCzUid",
+        "callType",
+        "status",
+        "offerSdp",
+        "answerSdp",
+        "callerCandidates",
+        "calleeCandidates",
+        "durationSec",
+        "startedAt",
+        "updatedAt"
+      ]
+    },
+    "GroupChat": {
+      "title": "GroupChat",
+      "description": "Private UID-only group chat among accepted friends without exposing phone numbers.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "avatarColor": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "adminUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "memberUids": {
+          "type": "array"
+        },
+        "memberCzUids": {
+          "type": "array"
+        },
+        "lastMessageText": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "lastMessageSenderName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "avatarColor",
+        "adminUid",
+        "memberUids",
+        "memberCzUids",
+        "lastMessageText",
+        "lastMessageSenderName",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GroupMessage": {
+      "title": "GroupMessage",
+      "description": "Message inside a private UID group chat.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderCzUid": {
+          "type": "string",
+          "maxLength": 16,
+          "pattern": "^CZ-[A-Z0-9]{4,12}$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "type": {
+          "type": "string",
+          "enum": ["text", "image", "audio", "doodle", "poll", "sound"]
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "mediaData": {
+          "type": "string",
+          "maxLength": 700000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "senderUid",
+        "senderCzUid",
+        "senderName",
+        "type",
+        "content",
+        "mediaData",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Owner-private account records containing verified Gmail PII."
+    },
+    "/email_accounts/{emailKey}": {
+      "schema": { "$ref": "#/entities/EmailAccount" },
+      "description": "Unique Gmail-to-CZ-UID mapping enforcing one account per Gmail."
+    },
+    "/cz_uids/{czUid}": {
+      "schema": { "$ref": "#/entities/CzUidDirectoryEntry" },
+      "description": "Public UID directory keyed by CZ-XXXXXX for exact friend lookup."
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend requests and accepted friendships between users."
+    },
+    "/blocks/{blockId}": {
+      "schema": { "$ref": "#/entities/BlockRecord" },
+      "description": "User block records."
+    },
+    "/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "1-on-1 conversation headers and typing indicators."
+    },
+    "/conversations/{convId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a conversation."
+    },
+    "/chat_preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/ChatPreference" },
+      "description": "Per-user pin, mute, archive, and clear preferences."
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/StatusUpdate" },
+      "description": "24-hour status stories visible to accepted friends."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "WebRTC signaling sessions and call logs."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/GroupChat" },
+      "description": "Private UID-only group chats among accepted friends."
+    },
+    "/groups/{groupId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/GroupMessage" },
+      "description": "Messages belonging to a private UID group chat."
+    }
+  }
+}

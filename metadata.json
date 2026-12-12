@@ -1,0 +1,8 @@
+{
+  "name": "CZ Auto Drawing",
+  "description": "Laser-precision HD auto drawing studio with live viewport preview and Android floating overlay.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
